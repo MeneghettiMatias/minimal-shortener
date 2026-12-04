@@ -144,6 +144,20 @@ Configuración necesaria en GitHub (Settings → Secrets and variables → Actio
 
 En Render el servicio debe crearse como **Web Service → Existing Image** apuntando a `docker.io/usuario/url-shortener`. La versión desplegada se puede ver en `GET /health` (`"version": "0.5.0"`) y en la métrica `app_info`.
 
+## Grafana Cloud (monitoreo de producción)
+
+En local, Prometheus y Grafana corren en docker-compose. En producción (Render) el monitoreo se hace con **Grafana Cloud**, que scrapea directamente el endpoint `/metrics` público de la app:
+
+```
+Render (app /metrics, protegido con Bearer token)  <──scrape cada 60s──  Grafana Cloud (Metrics Endpoint)  ──>  Dashboard
+```
+
+1. En Grafana Cloud: **Connections → Add new connection → Metrics Endpoint**.
+2. Scrape job URL: `https://<tu-app>.onrender.com/metrics`, autenticación **Bearer**, token = `METRICS_TOKEN` configurado en Render.
+3. Importar `grafana/dashboards/url_shortener_dashboard.json` (**Dashboards → New → Import**) y elegir el datasource `grafanacloud-<stack>-prom`.
+
+El dashboard usa una variable `datasource` y `$__rate_interval`, por lo que el mismo JSON funciona en local y en Grafana Cloud. El panel **Versión desplegada** lee `app_info` y muestra la versión que publicó el pipeline. Los paneles de `node-exporter` solo tienen datos en local; en Render se usan las métricas `process_*` de la app.
+
 ## Pruebas
 
 Ejecuta los tests con:
