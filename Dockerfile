@@ -21,6 +21,11 @@ RUN python -m pytest -q
 # ---- runtime: lean image with only what is needed to run ----
 FROM python:3.12-slim AS runtime
 
+# Versión de la release, inyectada por el pipeline (docker build --build-arg APP_VERSION=x.y.z)
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+LABEL org.opencontainers.image.version=${APP_VERSION}
+
 WORKDIR /app
 
 COPY --from=builder /venv /venv

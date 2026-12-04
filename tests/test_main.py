@@ -126,6 +126,7 @@ async def test_health_endpoint_ok(monkeypatch):
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["status"] == "ok"
     assert response.json()["redis"] == "connected"
+    assert response.json()["version"] == main.APP_VERSION
 
 
 @pytest.mark.asyncio

@@ -124,6 +124,26 @@ Prometheus se configura en `prometheus/prometheus.yml` para scrapear:
 
 Grafana se configura con un datasource Prometheus y el dashboard provisionado en `grafana/dashboards/url_shortener_dashboard.json`.
 
+## Release y despliegue continuo a Render
+
+El workflow `.github/workflows/release.yml` se dispara al pushear un tag `v*` (ej: `git tag v0.5.0 && git push origin v0.5.0`):
+
+1. **test**: corre la suite de pytest.
+2. **docker**: construye la imagen (stage `runtime`), inyecta la versión con `--build-arg APP_VERSION` y la publica en Docker Hub como `usuario/url-shortener:0.5.0` (además de `0.5`, `0` y `latest`).
+3. **github-release**: crea el GitHub Release con notas automáticas.
+4. **deploy**: llama al **deploy hook de Render** pasándole la imagen versionada mediante el parámetro `imgURL`, es decir que Render despliega exactamente `url-shortener:0.5.0` y no `latest`. Luego consulta `/health` hasta que la app reporte esa versión.
+
+Configuración necesaria en GitHub (Settings → Secrets and variables → Actions):
+
+| Nombre | Tipo | Descripción |
+|---|---|---|
+| `DOCKERHUB_USERNAME` | secret | Usuario de Docker Hub |
+| `DOCKERHUB_TOKEN` | secret | Access token de Docker Hub |
+| `RENDER_DEPLOY_HOOK_URL` | secret | Deploy hook del servicio en Render (Settings → Deploy Hook) |
+| `RENDER_APP_URL` | variable | URL pública del servicio (ej: `https://url-shortener.onrender.com`). Opcional: habilita la verificación post-deploy |
+
+En Render el servicio debe crearse como **Web Service → Existing Image** apuntando a `docker.io/usuario/url-shortener`. La versión desplegada se puede ver en `GET /health` (`"version": "0.5.0"`) y en la métrica `app_info`.
+
 ## Pruebas
 
 Ejecuta los tests con:

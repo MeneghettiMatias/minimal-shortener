@@ -16,13 +16,14 @@ from redis.exceptions import RedisError
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
 METRICS_TOKEN = os.getenv("METRICS_TOKEN", "")
+APP_VERSION = os.getenv("APP_VERSION", "dev")
 
 _bearer = HTTPBearer()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("url_shortener")
 
-app = FastAPI(title="URL Shortener")
+app = FastAPI(title="URL Shortener", version=APP_VERSION)
 
 _redis: Optional[aioredis.Redis] = None
 
@@ -62,7 +63,7 @@ REDIS_ERRORS = Counter(
     ["operation"],
 )
 APP_INFO = Info("app_info", "Application metadata")
-APP_INFO.info({"name": "minimal-shortener", "version": "1.0"})
+APP_INFO.info({"name": "minimal-shortener", "version": APP_VERSION})
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):
@@ -130,19 +131,22 @@ async def metrics(credentials: HTTPAuthorizationCredentials = Security(_bearer))
 @app.get("/health")
 async def health() -> JSONResponse:
     if _redis is None:
-        return JSONResponse(status_code=503, content={"status": "error", "reason": "redis-uninitialized"})
+        return JSONResponse(status_code=503, content={"status": "error", "reason": "redis-uninitialized", "version": APP_VERSION})
 
     try:
         pong = await _redis.ping()
     except RedisError:
         REDIS_ERRORS.labels(operation="ping").inc()
-        return JSONResponse(status_code=503, content={"status": "error", "reason": "redis-unavailable"})
+        return JSONResponse(status_code=503, content={"status": "error", "reason": "redis-unavailable", "version": APP_VERSION})
 
     if not pong:
         REDIS_ERRORS.labels(operation="ping").inc()
-        return JSONResponse(status_code=503, content={"status": "error", "reason": "redis-unavailable"})
+        return JSONResponse(status_code=503, content={"status": "error", "reason": "redis-unavailable", "version": APP_VERSION})
 
-    return JSONResponse(status_code=200, content={"status": "ok", "redis": "connected"})
+    return JSONResponse(
+        status_code=200,
+        content={"status": "ok", "redis": "connected", "version": APP_VERSION},
+    )
 
 
 @app.post("/shorten", response_model=ShortenResponse, status_code=201)
