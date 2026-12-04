@@ -156,7 +156,7 @@ Render (app /metrics, protegido con Bearer token)  <──scrape cada 60s── 
 2. Scrape job URL: `https://<tu-app>.onrender.com/metrics`, autenticación **Bearer**, token = `METRICS_TOKEN` configurado en Render.
 3. Importar `grafana/dashboards/url_shortener_dashboard.json` (**Dashboards → New → Import**) y elegir el datasource `grafanacloud-<stack>-prom`.
 
-El dashboard usa una variable `datasource` y `$__rate_interval`, por lo que el mismo JSON funciona en local y en Grafana Cloud. El panel **Versión desplegada** lee `app_info` y muestra la versión que publicó el pipeline. Los paneles de `node-exporter` solo tienen datos en local; en Render se usan las métricas `process_*` de la app.
+El dashboard usa una variable `datasource` y `$__rate_interval`, por lo que el mismo JSON funciona en local y en Grafana Cloud. El panel **Versión desplegada** lee `app_info` y muestra la versión que publicó el pipeline. Incluye tasa de error, errores por status code, latencia p95 y CPU/memoria del proceso (`process_*` filtradas con `app_info`, así funcionan igual en Render y en local). Si se edita en Grafana Cloud, exportarlo y convertirlo al formato clásico antes de commitearlo.
 
 ## Pruebas
 
