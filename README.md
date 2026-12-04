@@ -129,7 +129,7 @@ Grafana se configura con un datasource Prometheus y el dashboard provisionado en
 El workflow `.github/workflows/release.yml` se dispara al pushear un tag `v*` (ej: `git tag v0.5.0 && git push origin v0.5.0`):
 
 1. **test**: corre la suite de pytest.
-2. **docker**: construye la imagen (stage `runtime`), inyecta la versión con `--build-arg APP_VERSION` y la publica en Docker Hub como `usuario/url-shortener:0.5.0` (además de `0.5`, `0` y `latest`).
+2. **docker**: construye la imagen (stage `runtime`), inyecta la versión con `--build-arg APP_VERSION` y la publica en Docker Hub como `usuario/url-shortener:0.5.0` (además de `0.5`, `0`, `sha-<commit>` y `latest`). La imagen final corre con un usuario no root (`appuser`).
 3. **github-release**: crea el GitHub Release con notas automáticas.
 4. **deploy**: llama al **deploy hook de Render** pasándole la imagen versionada mediante el parámetro `imgURL`, es decir que Render despliega exactamente `url-shortener:0.5.0` y no `latest`. Luego consulta `/health` hasta que la app reporte esa versión.
 

@@ -33,5 +33,10 @@ ENV PATH="/venv/bin:$PATH"
 
 COPY main.py .
 
+# Seguridad: no correr como root. El usuario no tiene shell ni home y los
+# archivos quedan de root, por lo que el proceso no puede modificar el código.
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
+USER appuser
+
 EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
