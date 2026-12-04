@@ -1,4 +1,9 @@
-fastapi>=0.111.0
-uvicorn[standard]>=0.29.0
-redis>=5.0.0
-prometheus-client>=0.16.0
+# Versiones fijadas para builds reproducibles: el mismo commit debe producir
+# siempre la misma imagen. Actualizarlas a propósito, no por accidente.
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+redis==8.2.0
+prometheus-client==0.26.0
+# Dependencia transitiva de FastAPI: la 1.46.0 (2026-12-04) cambió la firma de
+# get_logger() y rompe la telemetría de FastAPI 0.165.1 (TypeError en cada request).
+opentelemetry-api==1.45.3
